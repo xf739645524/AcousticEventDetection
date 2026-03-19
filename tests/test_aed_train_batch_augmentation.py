@@ -44,7 +44,14 @@ class GetAugmentedBatchesTests(unittest.TestCase):
             1.3,
         )
 
-        x = np.array([[[[0.9]]], [[[0.2]]], [[[0.1]]]], dtype=np.float32)
+        x = np.array(
+            [
+                [[[0.9, 0.3]]],
+                [[[0.2, 0.1]]],
+                [[[0.1, 0.05]]],
+            ],
+            dtype=np.float32,
+        )
         y = np.array(
             [
                 [1.0, 0.0, 0.0],
@@ -66,7 +73,14 @@ class GetAugmentedBatchesTests(unittest.TestCase):
             1.5,
         )
 
-        x = np.array([[[[0.9]]], [[[0.2]]], [[[0.1]]]], dtype=np.float32)
+        x = np.array(
+            [
+                [[[0.9, 0.3]]],
+                [[[0.2, 0.1]]],
+                [[[0.1, 0.05]]],
+            ],
+            dtype=np.float32,
+        )
         y = np.array(
             [
                 [1.0, 0.0, 0.0],
@@ -88,7 +102,7 @@ class GetAugmentedBatchesTests(unittest.TestCase):
             2.0,
         )
 
-        x = np.array([[[[0.4]]], [[[0.8]]]], dtype=np.float32)
+        x = np.array([[[[0.4, 0.2]]], [[[0.8, 0.1]]]], dtype=np.float32)
         y = np.array(
             [
                 [1.0, 0.0],
