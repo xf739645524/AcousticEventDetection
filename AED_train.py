@@ -261,6 +261,8 @@ def loadImageAndTarget(path, doAugmentation=True):
 def getAugmentedBatches(x, y):
 
     #augment batch until desired number of target labels per image is reached
+    max_augmentation_steps = max(10, x.shape[0] * NUM_CLASSES * 4)
+    augmentation_steps = 0
     while np.mean(np.sum(y, axis=1)) < MEAN_TARGETS_PER_IMAGE:
 
         #get two images to combine (we try to prevent i == j (which could result in infinite loops) with excluding ranges)
@@ -277,8 +279,10 @@ def getAugmentedBatches(x, y):
         #combine targets (makes this task a multi-label classification!)
         y[i] = np.logical_or(y[i], y[j])
 
-        #TODO: We still might end up in an infinite loop
-        #and should add a break in case something is fishy
+        augmentation_steps += 1
+        if augmentation_steps >= max_augmentation_steps:
+            print "WARNING: Reached augmentation step limit, stopping early."
+            break
 
         #show
         #cv2.imshow("BA", x[i].reshape(IM_SIZE[1], IM_SIZE[0], IM_DIM))
