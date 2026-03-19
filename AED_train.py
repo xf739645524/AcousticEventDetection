@@ -260,25 +260,36 @@ def loadImageAndTarget(path, doAugmentation=True):
 
 def getAugmentedBatches(x, y):
 
+    if x.shape[0] < 3:
+        return x, y
+
+    max_stalled_attempts = max(1, x.shape[0] ** 2)
+    stalled_attempts = 0
+
     #augment batch until desired number of target labels per image is reached
-    while np.mean(np.sum(y, axis=1)) < MEAN_TARGETS_PER_IMAGE:
+    while np.mean(np.sum(y, axis=1)) < MEAN_TARGETS_PER_IMAGE and stalled_attempts < max_stalled_attempts:
 
         #get two images to combine (we try to prevent i == j (which could result in infinite loops) with excluding ranges)
-        i = RANDOM.choice(range(1, x.shape[0] - 1))
-        j = RANDOM.choice(range(0, i) + range(i + 1, x.shape[0]))
+        i = RANDOM.choice(list(range(1, x.shape[0] - 1)))
+        j = RANDOM.choice(list(range(0, i)) + list(range(i + 1, x.shape[0])))
+
+        combined_targets = np.logical_or(y[i], y[j])
+        if np.array_equal(combined_targets, y[i]):
+            stalled_attempts += 1
+            continue
 
         #add images
         x[i] += x[j]
 
         #re-normalize new image
         x[i] -= x[i].min(axis=None)
-        x[i] /= x[i].max(axis=None)
+        max_value = x[i].max(axis=None)
+        if max_value > 0:
+            x[i] /= max_value
 
         #combine targets (makes this task a multi-label classification!)
-        y[i] = np.logical_or(y[i], y[j])
-
-        #TODO: We still might end up in an infinite loop
-        #and should add a break in case something is fishy
+        y[i] = combined_targets
+        stalled_attempts = 0
 
         #show
         #cv2.imshow("BA", x[i].reshape(IM_SIZE[1], IM_SIZE[0], IM_DIM))
